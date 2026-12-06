@@ -1,0 +1,26 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-netdisc"
+kind = "system_tool"
+version = "0.1.0"
+format = "bash"
+id = "sigmaos-netdisc"
+license = "GPL-3.0-or-later"
+description = "Network discovery — mDNS browse/resolve, ARP-scan, SSDP."
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["network-discovery"]
+depends_on = []
+
+[maturity]
+status = "Stable"
+test_evidence = "bash -n clean; live-verified commands"
+next_milestone = ""

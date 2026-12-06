@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# sigmaos-netdisc — network discovery for SigmaOS.
+# Avahi/mDNS browse, ARP-scan neighbors, and SSDP discovery.
+# Inspired by avahi-browse(1), arp-scan, and GNOME Network view.
+#
+# Commands:
+#   sigmaos-netdisc browse [TYPE]   Browse mDNS services (default: all)
+#   sigmaos-netdisc resolve NAME    Resolve mDNS name to host:port
+#   sigmaos-netdisc arp [IFACE]     ARP-scan neighbors on IFACE (sudo)
+#   sigmaos-netdisc ssdp            SSDP/M-SEARCH discovery (port 1900)
+#   -h, --help                      Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 no discovery backend.
+
+set -u
+PROG="sigmaos-netdisc"
+AVAHI_BROWSE="${SIGMAOS_AVAHI_BROWSE:-avahi-browse}"
+AVAHI_RESOLVE="${SIGMAOS_AVAHI_RESOLVE:-avahi-resolve}"
+ARP_SCAN="${SIGMAOS_ARP_SCAN:-arp-scan}"
+SUDO="${SIGMAOS_SUDO:-sudo}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  browse [TYPE]     mDNS services (TYPE: _services, _http._tcp, _ssh._tcp...)
+  resolve NAME      Resolve mDNS hostname -> IPv4
+  arp [IFACE]       ARP-scan neighbors (default: all ifaces)
+  ssdp              SSDP discovery on UDP 1900
+  -h, --help        Show this help
+EOF
+}
+
+have_avahi() { command -v "$AVAHI_BROWSE" >/dev/null 2>&1; }
+
+cmd_browse() {
+    have_avahi || { echo "$PROG: avahi-browse not installed (sudo pacman -S avahi)" >&2; return 2; }
+    local type="${1:-_services._dns-sd._udp}"
+    timeout 8 "$AVAHI_BROWSE" -t -r "$type" 2>/dev/null | head -40
+}
+
+cmd_resolve() {
+    have_avahi || { echo "$PROG: avahi-resolve not installed" >&2; return 2; }
+    local name="${1:-}"
+    [[ -n "$name" ]] || { echo "Usage: $PROG resolve NAME.local" >&2; return 1; }
+    "$AVAHI_RESOLVE" -n "$name" 2>/dev/null || "$AVAHI_RESOLVE" "$name" 2>/dev/null
+}
+
+cmd_arp() {
+    command -v "$ARP_SCAN" >/dev/null 2>&1 || {
+        echo "$PROG: arp-scan not installed (sudo pacman -S arp-scan)" >&2; return 2; }
+    local iface="${1:-}"
+    $SUDO "$ARP_SCAN" ${iface:+-I "$iface"} --localnet 2>/dev/null | head -30
+}
+
+cmd_ssdp() {
+    # M-SEARCH via bash /dev/udp — no external deps
+    local msg='M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n'
+    echo "$PROG: SSDP discovery (5s window)..."
+    timeout 5 bash -c "exec 3<>/dev/udp/239.255.255.250/1900 && printf '$msg' >&3 && cat <&3" 2>/dev/null | \
+        grep -iE '^(HTTP|SERVER|LOCATION|ST):' | head -30 || echo "(no responders or multicast blocked)"
+}
+
+case "${1:-browse}" in
+    browse)  shift; cmd_browse "$@" ;;
+    resolve) shift; cmd_resolve "$@" ;;
+    arp)     shift; cmd_arp "$@" ;;
+    ssdp)    cmd_ssdp ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")      cmd_browse ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
