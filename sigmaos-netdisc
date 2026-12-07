@@ -46,10 +46,27 @@ cmd_resolve() {
     "$AVAHI_RESOLVE" -n "$name" 2>/dev/null || "$AVAHI_RESOLVE" "$name" 2>/dev/null
 }
 
+arp_json() {
+    python3 -c '
+import sys, json, re
+out = []
+for line in sys.stdin:
+    m = re.match(r"^([0-9a-fA-F.:]+)\s+\(?([0-9a-fA-F:]{17})\)?", line.strip())
+    if m:
+        out.append({"ip": m.group(1), "mac": m.group(2).lower()})
+print(json.dumps({"neighbors": out, "count": len(out)}))
+'
+}
+
 cmd_arp() {
     command -v "$ARP_SCAN" >/dev/null 2>&1 || {
         echo "$PROG: arp-scan not installed (sudo pacman -S arp-scan)" >&2; return 2; }
-    local iface="${1:-}"
+    local json=0 iface=""
+    for a in "$@"; do [[ "$a" == --json ]] && json=1 || iface="$a"; done
+    if (( json )); then
+        $SUDO "$ARP_SCAN" ${iface:+-I "$iface"} --localnet 2>/dev/null | arp_json
+        return
+    fi
     $SUDO "$ARP_SCAN" ${iface:+-I "$iface"} --localnet 2>/dev/null | head -30
 }
 
