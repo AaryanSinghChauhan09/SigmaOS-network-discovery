@@ -72,7 +72,28 @@ cmd_arp() {
 
 cmd_ssdp() {
     # M-SEARCH via bash /dev/udp — no external deps
+    local json=0
+    [[ "${1:-}" == "--json" ]] && json=1
     local msg='M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n'
+    if (( json )); then
+        timeout 5 bash -c "exec 3<>/dev/udp/239.255.255.250/1900 && printf '$msg' >&3 && cat <&3" 2>/dev/null | python3 -c '
+import sys, json
+out = []
+cur = None
+for line in sys.stdin:
+    s = line.strip()
+    if s.startswith("HTTP/"):
+        if cur: out.append(cur)
+        cur = {}
+    elif cur is not None and ":" in s:
+        k, _, v = s.partition(":")
+        k = k.strip().lower(); v = v.strip()
+        if k in ("server", "location", "st", "usn"):
+            cur[k] = v
+if cur: out.append(cur)
+print(json.dumps({"devices": out, "count": len(out)}))'
+        return
+    fi
     echo "$PROG: SSDP discovery (5s window)..."
     timeout 5 bash -c "exec 3<>/dev/udp/239.255.255.250/1900 && printf '$msg' >&3 && cat <&3" 2>/dev/null | \
         grep -iE '^(HTTP|SERVER|LOCATION|ST):' | head -30 || echo "(no responders or multicast blocked)"
@@ -82,7 +103,7 @@ case "${1:-browse}" in
     browse)  shift; cmd_browse "$@" ;;
     resolve) shift; cmd_resolve "$@" ;;
     arp)     shift; cmd_arp "$@" ;;
-    ssdp)    cmd_ssdp ;;
+    ssdp)    shift; cmd_ssdp "$@" ;;
     -h|--help|help) usage; exit 0 ;;
     "")      cmd_browse ;;
     *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
