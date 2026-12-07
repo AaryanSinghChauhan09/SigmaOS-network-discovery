@@ -33,9 +33,43 @@ EOF
 
 have_avahi() { command -v "$AVAHI_BROWSE" >/dev/null 2>&1; }
 
+avahi_json() {
+    python3 -c '
+import sys, json, re
+services = []
+cur = None
+for line in sys.stdin:
+    s = line.rstrip("\n")
+    if s.startswith("="):
+        if cur: services.append(cur)
+        cur = {"raw": s.lstrip("= ").strip(), "addresses": []}
+        parts = s.split()
+        # = IFACE PROTO NAME TYPE DOMAIN — fields after iface/proto are name+type+domain
+        if len(parts) >= 5:
+            cur["iface"], cur["proto"] = parts[1], parts[2]
+            cur["type"], cur["domain"] = parts[-2], parts[-1]
+            cur["name"] = " ".join(parts[3:-2])
+    elif cur is not None and s.startswith((" ", "\t")):
+        t = s.strip()
+        m = re.match(r"(\S+):(\d+)\s+\[([^\]]+)\]", t)
+        if m:
+            cur["addresses"].append({"host": m.group(1), "port": int(m.group(2)), "ip": m.group(3)})
+        else:
+            cur["addresses"].append({"host": t})
+if cur: services.append(cur)
+print(json.dumps({"services": services, "count": len(services)}))
+'
+}
+
 cmd_browse() {
     have_avahi || { echo "$PROG: avahi-browse not installed (sudo pacman -S avahi)" >&2; return 2; }
-    local type="${1:-_services._dns-sd._udp}"
+    local json=0 type=""
+    for a in "$@"; do [[ "$a" == --json ]] && json=1 || type="$a"; done
+    type="${type:-_services._dns-sd._udp}"
+    if (( json )); then
+        timeout 8 "$AVAHI_BROWSE" -t -r "$type" 2>/dev/null | avahi_json
+        return
+    fi
     timeout 8 "$AVAHI_BROWSE" -t -r "$type" 2>/dev/null | head -40
 }
 
