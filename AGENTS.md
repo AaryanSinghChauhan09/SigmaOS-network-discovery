@@ -13,3 +13,7 @@ bash -n sigmaos-netdisc
 - No hardcoded secrets — env vars or a secret manager only.
 - Fail-fast errors; secure defaults.
 - Component manifest: `COMPONENT.toml`. Interconnect: `tools-sigmaos.sh`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-network-discovery-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
