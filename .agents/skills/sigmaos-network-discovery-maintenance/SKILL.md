@@ -1,6 +1,6 @@
 ---
 name: sigmaos-network-discovery-maintenance
-description: Maintain SigmaOS-network-discovery (sigmaos): Network discovery — mDNS browse/resolve, ARP-scan, SSDP.
+description: "Maintain SigmaOS-network-discovery (sigmaos): Network discovery — mDNS browse/resolve, ARP-scan, SSDP."
 ---
 
 # SigmaOS-network-discovery Maintenance & Parity Skill
