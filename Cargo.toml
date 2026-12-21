@@ -3,7 +3,7 @@ name = "sigmaos-network-discovery"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "Network discovery â mDNS browse/resolve, ARP-scan, SSDP."
+description = "Network discovery — mDNS browse/resolve, ARP-scan, SSDP."
 [[bin]]
 name = "sigmaos-network-discovery"
 path = "src/main.rs"
