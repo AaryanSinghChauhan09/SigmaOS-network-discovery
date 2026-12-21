@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-network-discovery
 - **Description:** Network discovery — mDNS browse/resolve, ARP-scan, SSDP.
-- **Implementation:** Rust crate — 1 source file(s), ~50 LOC
+- **Implementation:** Rust crate — 1 source file(s), ~50 LOC + shell tool(s): `sigmaos-netdisc`
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 1
 - **Last commit:** docs: sync AGENTS.md skills and add missing wiki Home.md (2026-12-20)
