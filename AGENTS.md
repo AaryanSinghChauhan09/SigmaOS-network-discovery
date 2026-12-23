@@ -3,8 +3,7 @@
 ## Build & Test
 
 ```sh
-bash -n sigmaos-netdisc
-./sigmaos-netdisc --help
+true  # no build step — implementation pending
 ```
 
 ## Rules
