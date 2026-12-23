@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-netdisc"
+name = "SigmaOS-network-discovery"
 kind = "system_tool"
 version = "0.1.0"
 format = "bash"
