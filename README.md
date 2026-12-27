@@ -2,8 +2,8 @@
 
 - **Description:** Network discovery — mDNS browse/resolve, ARP-scan, SSDP.
 - **Kind:** system_tool
-- **Language:** Rust · **Maturity:** Stable
-- **Implementation:** Rust crate — 1 source file(s), ~50 non-empty LOC + shell tool(s): `sigmaos-netdisc`
+- **Language:** shell · **Maturity:** Stable
+- **Implementation:** shell tool(s): `sigmaos-netdisc`
 - **Tests:** `tests/` present
 - **Provides:** `network-discovery`
 
@@ -26,10 +26,6 @@ bash -n clean; live-verified commands
 ## Quick start
 
 ```sh
-(no build recipe — see AGENTS.md)
-```
-
-```sh
 ./sigmaos-netdisc --help
 ```
 
@@ -41,7 +37,8 @@ bash -n clean; live-verified commands
 ## Build & Test
 
 ```sh
-(no build recipe — see AGENTS.md)
+bash -n sigmaos-netdisc
+./sigmaos-netdisc
 ```
 
 ## Agent notes
