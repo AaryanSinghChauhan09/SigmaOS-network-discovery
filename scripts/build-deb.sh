@@ -71,7 +71,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Description: Network discovery — mDNS browse/resolve, ARP-scan, SSDP.
- Network discovery — mDNS browse/resolve, ARP-scan, SSDP.
+ SigmaOS component: Network discovery — mDNS browse/resolve, ARP-scan, SSDP.
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
