@@ -1,6 +1,7 @@
 ## SigmaOS-network-discovery
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-network-discovery — Development Plan
 - [network-discovery_Wiki](network-discovery_Wiki.md) — SigmaOS-network-discovery Component Wiki
 
 ## Fleet
